@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive Dashboard — KPHIS IPD Paperless รพ.กบินทร์บุรี</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Top Header & Mode Switcher -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+              ผ่านเกณฑ์ตัวชี้วัด (≥ 85%)
+            </span>
+            <span class="text-xs text-[var(--muted-foreground)]">
+              โครงการศึกษาดูงาน KPHIS IPD Paperless · รพ.กำแพงเพชร (1–2 ธ.ค. 2569)
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-[var(--foreground)] tracking-tight">
+            Executive Dashboard: ความพึงพอใจและความพร้อมคณะศึกษาดูงาน
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            เสนอ ผู้อำนวยการ รพ.กบินทร์บุรี · รองผู้อำนวยการกลุ่มภารกิจสุขภาพดิจิทัล · คณะศึกษาดูงาน (ข้อมูล ณ 5 ธ.ค. 2569 เวลา 14:31 น.)
+          </p>
+        </div>
+
+        <!-- Analysis Mode Selector -->
+        <div class="flex flex-col items-start lg:items-end gap-1.5">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">มุมมองการคำนวณ (ฐานเป้าหมาย 27 คน)</span>
+          <div class="inline-flex flex-wrap p-1 rounded-xl bg-[var(--content)] border border-[var(--border)] gap-1" id="mode-buttons">
+            <button data-mode="all23" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+              มาตรฐาน (n = 23 / 27)
+            </button>
+            <button data-mode="no4_22" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+              ตัด Outlier แถว 4 (n = 22)
+            </button>
+            <button data-mode="worst27" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+              Worst-case ฐาน 27
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contextual banner when switching modes -->
+      <div id="mode-banner" class="hidden mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-[var(--foreground)]"></div>
+    </header>
+
+    <!-- Hero KPI Row -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <!-- KPI 1: Main Gauge -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm flex items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">ตัวชี้วัดโครงการ (ข้อ 1–27)</div>
+          <div id="kpi-pct" class="text-3xl font-bold text-[var(--foreground)]">90.50%</div>
+          <div id="kpi-sub" class="text-xs text-emerald-500 font-medium">สูงกว่าเกณฑ์ 85% (+5.50 จุด)</div>
+          <div id="kpi-score-raw" class="text-xs text-[var(--muted-foreground)]">2,810 / 3,105 คะแนน</div>
+        </div>
+        <div class="relative w-20 h-20 shrink-0">
+          <svg viewBox="0 0 80 80" class="w-20 h-20 -rotate-90">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="8" class="text-[var(--border)] opacity-40" />
+            <circle id="kpi-ring" cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"
+              stroke-dasharray="201.06" stroke-dashoffset="19.1" class="text-emerald-500 transition-all duration-500" />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center text-xs font-bold text-[var(--foreground)]" id="kpi-ring-label">
+            4.52
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Response Rate -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-3">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-xs font-medium text-[var(--muted-foreground)]">อัตราการตอบกลับ (ฐาน 27 คน)</div>
+            <div id="resp-val" class="text-3xl font-bold text-[var(--foreground)] mt-1">85.19%</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-sky-500/15 text-sky-500">23 / 27 คน</span>
+        </div>
+        <div class="space-y-1.5">
+          <div class="w-full h-2.5 rounded-full bg-[var(--content)] border border-[var(--border)] overflow-hidden">
+            <div id="resp-bar" class="h-full rounded-full bg-sky-500 transition-all duration-500" style="width: 85.19%"></div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)]">ไม่รวมคนขับรถและ ผอ. (ขาด 4 ราย)</div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Top Satisfied Dimension -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">พึงพอใจมากที่สุด (อันดับ 1)</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-500/15 text-emerald-500">มากที่สุด</span>
+        </div>
+        <div>
+          <div id="top-dim-name" class="text-lg font-bold text-[var(--foreground)]">ข. ด้านวิทยากร</div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="top-dim-mean" class="text-2xl font-bold text-emerald-500">4.72</span>
+            <span id="top-dim-pct" class="text-sm font-semibold text-[var(--foreground)]">(94.49%)</span>
+            <span id="top-dim-sd" class="text-xs text-[var(--muted-foreground)]">S.D. 0.42</span>
+          </div>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)]">ผู้ตอบทุกคนให้คะแนนระดับ 4–5 ทุกข้อ</div>
+      </div>
+
+      <!-- KPI 4: Individual >= 85% & Readiness Gap -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">ส่วนที่ 2 vs ส่วนที่ 3</span>
+          <span id="ge85-badge" class="px-2 py-0.5 rounded-md text-xs font-medium bg-indigo-500/15 text-indigo-400">รายบุคคล ≥85%: 16/23</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">ความพึงพอใจ</div>
+            <div id="p2-val" class="text-lg font-bold text-[var(--foreground)]">91.11%</div>
+            <div id="p2-mean" class="text-xs text-emerald-500 font-medium">x̄ = 4.56</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">ความพร้อมใช้</div>
+            <div id="p3-val" class="text-lg font-bold text-[var(--foreground)]">89.28%</div>
+            <div id="p3-mean" class="text-xs text-sky-500 font-medium">x̄ = 4.46</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3" id="tab-buttons">
+      <button data-tab="overview" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+        1. ภาพรวมรายด้าน (7 มิติ)
+      </button>
+      <button data-tab="profile" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+        2. โครงสร้างคณะ & ความเสี่ยง
+      </button>
+      <button data-tab="items" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+        3. เจาะลึก 27 ข้อ
+      </button>
+      <button data-tab="action" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+        4. แผนขับเคลื่อน & Audit
+      </button>
+    </nav>
+
+    <!-- TAB 1: Overview Dimensions -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 7-Dimension Horizontal Bar Chart -->
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-[var(--foreground)]">เปรียบเทียบคะแนนเฉลี่ยทั้ง 7 ด้านย่อย (เรียงจากมากไปน้อย)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">เส้นประสีเหลืองคือเกณฑ์เป้าหมายตัวชี้วัด 85% (ค่าเฉลี่ย 4.25 / 5.00)</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>มากที่สุด (≥4.51)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>มาก (3.51–4.50)</span>
+            </div>
+          </div>
+
+          <div class="relative pt-2 space-y-3.5" id="dim-bars">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Top Strengths & Bottom Gaps -->
+        <div class="space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-[var(--foreground)]">จุดแข็งสูงสุด (Top 3 ข้อ)</h3>
+              <span class="text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 font-medium">โดดเด่น</span>
+            </div>
+            <div id="top-items-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-[var(--foreground)]">จุดที่ควรเร่งเสริม (Bottom 3 ข้อ)</h3>
+              <span class="text-xs px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500 font-medium">เร่งเติมเต็ม</span>
+            </div>
+            <div id="bottom-items-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Profile & Qualitative Risks -->
+    <section id="tab-profile" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Demographics Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">โครงสร้างผู้ตอบแบบประเมิน (n = 23 จากฐาน 27 คน)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">สัดส่วนตามบทบาทวิชาชีพ ประสบการณ์ และความรู้เดิมเกี่ยวกับ KPHIS</p>
+          </div>
+
+          <!-- Role bars -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold text-[var(--foreground)]">1.2 ตำแหน่ง / บทบาทในคณะศึกษาดูงาน</div>
+            <div id="role-bars" class="space-y-2"></div>
+          </div>
+
+          <!-- Experience & Prior Knowledge -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[var(--border)]">
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-[var(--foreground)]">1.3 ประสบการณ์การทำงาน</div>
+              <div id="exp-bars" class="space-y-1.5"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-[var(--foreground)]">1.4 ความรู้จัก KPHIS ก่อนดูงาน</div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+                <div class="flex justify-between text-xs">
+                  <span>เคยได้ยิน แต่ไม่เคยใช้</span>
+                  <span class="font-bold">17 คน (73.91%)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--border)]/40 overflow-hidden">
+                  <div class="h-full bg-sky-500" style="width:73.91%"></div>
+                </div>
+                <div class="flex justify-between text-xs">
+                  <span>ไม่เคยรู้จักมาก่อน</span>
+                  <span class="font-bold">6 คน (26.09%)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--border)]/40 overflow-hidden">
+                  <div class="h-full bg-amber-500" style="width:26.09%"></div>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] pt-1">
+                  100% ของผู้ตอบยังไม่เคยใช้งานระบบ KPHIS มาก่อน
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Qualitative Synthesis & Risk Signals -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">สังเคราะห์เสียงสะท้อนและปัจจัยเสี่ยง (ส่วนที่ 4)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">รวบรวมจากคำตอบปลายเปิด 4.1–4.4 เพื่อใช้ตัดสินใจเชิงนโยบาย</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-[var(--foreground)]">อุปสรรคอันดับ 1: อุปกรณ์ Hardware และสัญญาณ Wi-Fi</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-500">11 ราย (68.8% ของผู้ตอบ 4.3)</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                ต้องการคอมพิวเตอร์ให้เพียงพอและทันสมัย รองรับการใช้งานหน้างานจริง รวมถึงข้อกังวลด้านงบประมาณลงทุนที่อาจส่งผลต่อการอนุมัติ
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-[var(--foreground)]">อุปสรรคอันดับ 2: การปรับตัวและทักษะดิจิทัลของบุคลากร</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-500">6 ราย</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                บุคลากรอาวุโสที่ไม่ถนัดคอมพิวเตอร์ การให้ความร่วมมือช่วงเปลี่ยนผ่าน และความจำเป็นต้องมีระบบติดตามกำกับ/พี่เลี้ยง
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+              <div class="text-sm font-bold text-[var(--foreground)]">สิ่งที่จะนำไปปรับใช้ทันทีใน รพ.กบินทร์บุรี (Quick Wins)</div>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                ER Paperless · ป้ายข้อมือ/สติ๊กเกอร์ยาฉีด · Lean กระดาษในหอผู้ป่วย · ปรับปรุงยากล่อง Emergency และคัดกรอง Order · เตรียมคลังข้อมูลและประชาสัมพันธ์เป้าหมายองค์กร
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-1">
+              <div class="text-sm font-bold text-[var(--foreground)]">ข้อเสนอแนะการจัดดูงานครั้งต่อไป</div>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                ขยายเวลาเป็น 2 วันเต็ม · ลงดูตึกอายุรกรรมพร้อมสาธิตการจัดการ Error ตั้งแต่ต้นจนจบ · จัดหาพี่เลี้ยงรายวิชาชีพ · ให้พนักงานขับรถได้พักเต็มที่ก่อนเดินทางกลับ
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Item-by-Item Explorer -->
+    <section id="tab-items" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">คะแนนรายข้อทั้งหมด (ข้อ 1–27) พร้อมการกระจายระดับคะแนน 5–1</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">คลิกกรองตามส่วนหรือค้นหารายการประเมินที่ต้องการตรวจสอบ</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="item-filter" class="px-3 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="all">แสดงทั้งหมด (27 ข้อ)</option>
+              <option value="part2">ส่วนที่ 2: ความพึงพอใจ (ข้อ 1–18)</option>
+              <option value="part3">ส่วนที่ 3: ความพร้อม (ข้อ 19–27)</option>
+              <option value="low">ข้อที่ได้คะแนนเฉลี่ย &lt; 4.50</option>
+            </select>
+            <input id="item-search" type="text" placeholder="ค้นหาคำสำคัญ..."
+              class="px-3 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] w-44" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                <th class="py-2.5 px-2 w-12 text-center">ข้อ</th>
+                <th class="py-2.5 px-2">รายการประเมิน</th>
+                <th class="py-2.5 px-2 w-20 text-center">ค่าเฉลี่ย</th>
+                <th class="py-2.5 px-2 w-16 text-center">S.D.</th>
+                <th class="py-2.5 px-2 w-20 text-center">ร้อยละ</th>
+                <th class="py-2.5 px-2 w-48">สัดส่วนคะแนน (5 / 4 / 3 / 2 / 1)</th>
+              </tr>
+            </thead>
+            <tbody id="items-tbody" class="divide-y divide-[var(--border)] text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Executive Action Plan & Audit -->
+    <section id="tab-action" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/15 text-sky-500">
+            1. ผู้อำนวยการโรงพยาบาลกบินทร์บุรี
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--foreground)] list-disc list-inside">
+            <li>อนุมัติแผนจัดหาอุปกรณ์คอมพิวเตอร์ (Hardware) และอัปเกรดสัญญาณ Wi-Fi ในจุดบริการผู้ป่วยใน (ข้อกังวลอันดับ 1: 11 ราย)</li>
+            <li>ประกาศนโยบายและเป้าหมาย IPD Paperless อย่างเป็นทางการ เพื่อสร้างแรงขับเคลื่อนและความร่วมมือข้ามสหวิชาชีพ</li>
+          </ul>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-500">
+            2. รองผู้อำนวยการกลุ่มภารกิจสุขภาพดิจิทัล
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--foreground)] list-disc list-inside">
+            <li>จัดอบรมเชิงเทคนิคเรื่องโครงสร้างฐานข้อมูล KPHIS และการเชื่อมโยงข้อมูลข้ามแผนก (อุดช่องว่างข้อ 20: 4.35)</li>
+            <li>แต่งตั้งทีมพี่เลี้ยง (Super Users) รายวิชาชีพ ช่วยถ่ายทอดความรู้ในหน่วยงาน (อุดช่องว่างข้อ 24: 4.35)</li>
+            <li>ประสานทีม IT รพ.กำแพงเพชร ดูงานเฉพาะจุดเพิ่มเติม (ตึกอายุรกรรม & การจัดการ Error)</li>
+            <li>ติดตามเก็บแบบประเมินอีก 4 รายให้ครบ 27 คน</li>
+          </ul>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/15 text-indigo-400">
+            3. คณะศึกษาดูงานและหัวหน้าหน่วยงาน
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--foreground)] list-disc list-inside">
+            <li>เริ่มกิจกรรม Lean กระดาษและปรับเวิร์กโฟลว์นำร่องทันที (ER Paperless, ป้ายข้อมือ/สติ๊กเกอร์ยา, ยากล่อง Emergency)</li>
+            <li>สำรวจและส่งรายการอุปกรณ์ IT ที่ขาดแคลนจริงในจุดปฏิบัติงานเพื่อรวมขออนุมัติงบประมาณ</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Data Quality Audit Card -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-[var(--foreground)]">การตรวจสอบความสมบูรณ์ของข้อมูล (Data Quality Audit)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-[var(--foreground)]">1. การคัดกรองกลุ่ม "ผู้บริหารโรงพยาบาล" (3 ราย)</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              ในข้อมูล 23 ฉบับ มีผู้เลือกตำแหน่ง "ผู้บริหารโรงพยาบาล (ผู้อำนวยการ / รองผู้อำนวยการ)" จำนวน 3 ราย (แถวที่ 6, 15, 18) เนื่องจากไม่ระบุชื่อ จึงควรตรวจสอบยืนยันว่าไม่มีคำตอบของผู้อำนวยการรวมอยู่ด้วย (หากมี ต้องตัดออกตามเงื่อนไขฐาน 27 คน)
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-[var(--foreground)]">2. การวิเคราะห์ความไวต่อค่าผิดปกติ (Outlier แถวที่ 4)</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              ผู้ตอบแถวที่ 4 ให้คะแนน 1 ในข้อ 1–7 แต่ให้ 3–5 ในข้อ 8–27 และเขียนชม "ระบบความเชื่อมโยงข้อมูล" อาจเกิดจากการอ่านมาตรวัดกลับด้าน เมื่อลองสลับดูมุมมอง "ตัด Outlier แถว 4" ตัวชี้วัดจะเพิ่มจาก 90.50% เป็น 91.85% (ผลการผ่านเกณฑ์ไม่เปลี่ยน)
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const DATA = {
+      all23: {
+        n: 23, total_sum: 2810, max_sum: 3105, kpi_pct: 90.50, overall_mean: 4.525, overall_sd: 0.5462,
+        part2_mean: 4.5556, part2_pct: 91.11, part3_mean: 4.4638, part3_pct: 89.28, ge85: 16,
+        dims: [
+          { key: "lecturers", name: "ข. ด้านวิทยากร", qrange: "ส่วนที่ 2 (10–12)", mean: 4.7246, sd: 0.4223, pct: 94.49 },
+          { key: "facility", name: "ค. ด้านการจัดการและสิ่งอำนวยความสะดวก", qrange: "ส่วนที่ 2 (13–16)", mean: 4.5978, sd: 0.5153, pct: 91.96 },
+          { key: "benefits", name: "ง. ด้านประโยชน์ที่ได้รับ", qrange: "ส่วนที่ 2 (17–18)", mean: 4.5870, sd: 0.4920, pct: 91.74 },
+          { key: "safety", name: "ค. คุณภาพและความปลอดภัยผู้ป่วย", qrange: "ส่วนที่ 3 (25–27)", mean: 4.5217, sd: 0.6343, pct: 90.43 },
+          { key: "content", name: "ก. ด้านเนื้อหาและข้อมูลที่ได้รับ", qrange: "ส่วนที่ 2 (1–9)", mean: 4.4734, sd: 0.8424, pct: 89.47 },
+          { key: "understand", name: "ก. ความเข้าใจระบบ", qrange: "ส่วนที่ 3 (19–21)", mean: 4.4348, sd: 0.6469, pct: 88.70 },
+          { key: "planning", name: "ข. การวางแผนและขับเคลื่อน", qrange: "ส่วนที่ 3 (22–24)", mean: 4.4348, sd: 0.6391, pct: 88.70 }
+        ],
+        items: [
+          { id: 1, text: "ความเป็นมาและพัฒนาการของระบบ KPHIS IPD Paperless", mean: 4.4783, sd: 0.9472, pct: 89.57, dist: [15,6,1,0,1] },
+          { id: 2, text: "การใช้งานระบบสำหรับแพทย์", mean: 4.4783, sd: 0.8980, pct: 89.57, dist: [14,8,0,0,1] },
+          { id: 3, text: "การใช้งานระบบ ER Paperless", mean: 4.4348, sd: 0.9451, pct: 88.70, dist: [14,7,1,0,1] },
+          { id: 4, text: "การใช้งานระบบสำหรับเภสัชกร", mean: 4.4348, sd: 0.9921, pct: 88.70, dist: [15,5,2,0,1] },
+          { id: 5, text: "การใช้งานระบบสำหรับพยาบาลผู้ป่วยใน", mean: 4.4348, sd: 0.9451, pct: 88.70, dist: [14,7,1,0,1] },
+          { id: 6, text: "การใช้งานระบบสำหรับวิชาชีพอื่น ๆ และนักเวชสถิติ", mean: 4.3913, sd: 1.0331, pct: 87.83, dist: [15,4,3,0,1] },
+          { id: 7, text: "การกำหนดสิทธิและโครงสร้างฐานข้อมูลโปรแกรม KPHIS", mean: 4.4348, sd: 0.9921, pct: 88.70, dist: [15,5,2,0,1] },
+          { id: 8, text: "การดูงานจริงในหน่วยงาน (ผู้ป่วยนอก อุบัติเหตุและฉุกเฉิน หอผู้ป่วยกุมารเวชกรรม)", mean: 4.5217, sd: 0.6653, pct: 90.43, dist: [14,7,2,0,0] },
+          { id: 9, text: "ข้อมูลที่ได้รับครบถ้วน ชัดเจน และตรงกับความต้องการของหน่วยงาน", mean: 4.6522, sd: 0.5728, pct: 93.04, dist: [16,6,1,0,0] },
+          { id: 10, text: "วิทยากรมีความรู้ความเชี่ยวชาญในเนื้อหา", mean: 4.7391, sd: 0.4490, pct: 94.78, dist: [17,6,0,0,0] },
+          { id: 11, text: "การสาธิตการใช้งานระบบเข้าใจง่าย เห็นภาพการทำงานจริง", mean: 4.6957, sd: 0.4705, pct: 93.91, dist: [16,7,0,0,0] },
+          { id: 12, text: "เปิดโอกาสให้ซักถาม และตอบข้อสงสัยได้ชัดเจน", mean: 4.7391, sd: 0.4490, pct: 94.78, dist: [17,6,0,0,0] },
+          { id: 13, text: "ความเหมาะสมของระยะเวลาและลำดับกำหนดการ", mean: 4.5217, sd: 0.5931, pct: 90.43, dist: [13,9,1,0,0] },
+          { id: 14, text: "การประสานงานและการให้ข้อมูลก่อนการเดินทาง", mean: 4.6087, sd: 0.5830, pct: 92.17, dist: [15,7,1,0,0] },
+          { id: 15, text: "สถานที่ ห้องประชุม และโสตทัศนูปกรณ์", mean: 4.6522, sd: 0.4870, pct: 93.04, dist: [15,8,0,0,0] },
+          { id: 16, text: "การเดินทาง ที่พัก อาหารและอาหารว่าง", mean: 4.6087, sd: 0.4990, pct: 92.17, dist: [14,9,0,0,0] },
+          { id: 17, text: "ได้รับความรู้และแนวคิดใหม่ในการพัฒนาระบบผู้ป่วยใน", mean: 4.6087, sd: 0.4990, pct: 92.17, dist: [14,9,0,0,0] },
+          { id: 18, text: "ความพึงพอใจโดยรวมต่อการศึกษาดูงานครั้งนี้", mean: 4.5652, sd: 0.5069, pct: 91.30, dist: [13,10,0,0,0] },
+          { id: 19, text: "เข้าใจกระบวนการทำงานผู้ป่วยในแบบไร้กระดาษ ตั้งแต่รับผู้ป่วยจนจำหน่าย", mean: 4.5217, sd: 0.5931, pct: 90.43, dist: [13,9,1,0,0] },
+          { id: 20, text: "เข้าใจการจัดการฐานข้อมูล KPHIS และการเชื่อมโยงข้อมูลระหว่างแผนก", mean: 4.3478, sd: 0.7751, pct: 86.96, dist: [12,7,4,0,0] },
+          { id: 21, text: "เข้าใจสถาปัตยกรรมระบบไอทีและการกำหนดสิทธิผู้ใช้งาน", mean: 4.4348, sd: 0.7278, pct: 88.70, dist: [13,7,3,0,0] },
+          { id: 22, text: "สามารถนำแนวทางที่ได้มาวางแผนปรับใช้ในหน่วยงานของตนเองได้", mean: 4.5217, sd: 0.5931, pct: 90.43, dist: [13,9,1,0,0] },
+          { id: 23, text: "พร้อมร่วมวางแผนบูรณาการและเชื่อมโยงข้อมูลกับหน่วยงานอื่นในโรงพยาบาล", mean: 4.4348, sd: 0.7878, pct: 88.70, dist: [14,5,4,0,0] },
+          { id: 24, text: "สามารถถ่ายทอดความรู้ที่ได้รับให้บุคลากรในหน่วยงานได้", mean: 4.3478, sd: 0.7141, pct: 86.96, dist: [11,9,3,0,0] },
+          { id: 25, text: "เห็นแนวทางลดความคลาดเคลื่อนในการส่งต่อข้อมูล (เช่น ลายมืออ่านยาก ข้อมูลสูญหาย)", mean: 4.5217, sd: 0.6653, pct: 90.43, dist: [14,7,2,0,0] },
+          { id: 26, text: "เห็นแนวทางลดภาระงานเอกสาร เพื่อให้พยาบาลมีเวลาดูแลผู้ป่วยมากขึ้น", mean: 4.5652, sd: 0.5898, pct: 91.30, dist: [14,8,1,0,0] },
+          { id: 27, text: "มั่นใจว่าโรงพยาบาลกบินทร์บุรีสามารถนำระบบ IPD Paperless ไปใช้ได้จริง", mean: 4.4783, sd: 0.7305, pct: 89.57, dist: [13,9,0,1,0] }
+        ]
+      },
+      no4_22: {
+        n: 22, total_sum: 2728, max_sum: 2970, kpi_pct: 91.85, overall_mean: 4.5926, overall_sd: 0.4498,
+        part2_mean: 4.6364, part2_pct: 92.73, part3_mean: 4.5051, part3_pct: 90.10, ge85: 16,
+        dims: [
+          { key: "lecturers", name: "ข. ด้านวิทยากร", qrange: "ส่วนที่ 2 (10–12)", mean: 4.7424, sd: 0.4233, pct: 94.85 },
+          { key: "facility", name: "ค. ด้านการจัดการและสิ่งอำนวยความสะดวก", qrange: "ส่วนที่ 2 (13–16)", mean: 4.6250, sd: 0.5103, pct: 92.50 },
+          { key: "benefits", name: "ง. ด้านประโยชน์ที่ได้รับ", qrange: "ส่วนที่ 2 (17–18)", mean: 4.6136, sd: 0.4863, pct: 92.27 },
+          { key: "content", name: "ก. ด้านเนื้อหาและข้อมูลที่ได้รับ", qrange: "ส่วนที่ 2 (1–9)", mean: 4.6111, sd: 0.5353, pct: 92.22 },
+          { key: "safety", name: "ค. คุณภาพและความปลอดภัยผู้ป่วย", qrange: "ส่วนที่ 3 (25–27)", mean: 4.5455, sd: 0.6387, pct: 90.91 },
+          { key: "understand", name: "ก. ความเข้าใจระบบ", qrange: "ส่วนที่ 3 (19–21)", mean: 4.4848, sd: 0.6149, pct: 89.70 },
+          { key: "planning", name: "ข. การวางแผนและขับเคลื่อน", qrange: "ส่วนที่ 3 (22–24)", mean: 4.4848, sd: 0.6062, pct: 89.70 }
+        ],
+        items: [
+          { id: 1, text: "ความเป็นมาและพัฒนาการของระบบ KPHIS IPD Paperless", mean: 4.6364, sd: 0.5811, pct: 92.73, dist: [15,6,1,0,0] },
+          { id: 2, text: "การใช้งานระบบสำหรับแพทย์", mean: 4.6364, sd: 0.4924, pct: 92.73, dist: [14,8,0,0,0] },
+          { id: 3, text: "การใช้งานระบบ ER Paperless", mean: 4.5909, sd: 0.5903, pct: 91.82, dist: [14,7,1,0,0] },
+          { id: 4, text: "การใช้งานระบบสำหรับเภสัชกร", mean: 4.5909, sd: 0.6661, pct: 91.82, dist: [15,5,2,0,0] },
+          { id: 5, text: "การใช้งานระบบสำหรับพยาบาลผู้ป่วยใน", mean: 4.5909, sd: 0.5903, pct: 91.82, dist: [14,7,1,0,0] },
+          { id: 6, text: "การใช้งานระบบสำหรับวิชาชีพอื่น ๆ และนักเวชสถิติ", mean: 4.5455, sd: 0.7385, pct: 90.91, dist: [15,4,3,0,0] },
+          { id: 7, text: "การกำหนดสิทธิและโครงสร้างฐานข้อมูลโปรแกรม KPHIS", mean: 4.5909, sd: 0.6661, pct: 91.82, dist: [15,5,2,0,0] },
+          { id: 8, text: "การดูงานจริงในหน่วยงาน (ผู้ป่วยนอก อุบัติเหตุและฉุกเฉิน หอผู้ป่วยกุมารเวชกรรม)", mean: 4.5909, sd: 0.5903, pct: 91.82, dist: [14,7,1,0,0] },
+          { id: 9, text: "ข้อมูลที่ได้รับครบถ้วน ชัดเจน และตรงกับความต้องการของหน่วยงาน", mean: 4.7273, sd: 0.4558, pct: 94.55, dist: [16,6,0,0,0] },
+          { id: 10, text: "วิทยากรมีความรู้ความเชี่ยวชาญในเนื้อหา", mean: 4.7727, sd: 0.4289, pct: 95.45, dist: [17,5,0,0,0] },
+          { id: 11, text: "การสาธิตการใช้งานระบบเข้าใจง่าย เห็นภาพการทำงานจริง", mean: 4.7273, sd: 0.4558, pct: 94.55, dist: [16,6,0,0,0] },
+          { id: 12, text: "เปิดโอกาสให้ซักถาม และตอบข้อสงสัยได้ชัดเจน", mean: 4.7273, sd: 0.4558, pct: 94.55, dist: [16,6,0,0,0] },
+          { id: 13, text: "ความเหมาะสมของระยะเวลาและลำดับกำหนดการ", mean: 4.5455, sd: 0.5958, pct: 90.91, dist: [13,8,1,0,0] },
+          { id: 14, text: "การประสานงานและการให้ข้อมูลก่อนการเดินทาง", mean: 4.6364, sd: 0.5811, pct: 92.73, dist: [15,6,1,0,0] },
+          { id: 15, text: "สถานที่ ห้องประชุม และโสตทัศนูปกรณ์", mean: 4.6818, sd: 0.4767, pct: 93.64, dist: [15,7,0,0,0] },
+          { id: 16, text: "การเดินทาง ที่พัก อาหารและอาหารว่าง", mean: 4.6364, sd: 0.4924, pct: 92.73, dist: [14,8,0,0,0] },
+          { id: 17, text: "ได้รับความรู้และแนวคิดใหม่ในการพัฒนาระบบผู้ป่วยใน", mean: 4.6364, sd: 0.4924, pct: 92.73, dist: [14,8,0,0,0] },
+          { id: 18, text: "ความพึงพอใจโดยรวมต่อการศึกษาดูงานครั้งนี้", mean: 4.5909, sd: 0.5032, pct: 91.82, dist: [13,9,0,0,0] },
+          { id: 19, text: "เข้าใจกระบวนการทำงานผู้ป่วยในแบบไร้กระดาษ ตั้งแต่รับผู้ป่วยจนจำหน่าย", mean: 4.5455, sd: 0.5958, pct: 90.91, dist: [13,8,1,0,0] },
+          { id: 20, text: "เข้าใจการจัดการฐานข้อมูล KPHIS และการเชื่อมโยงข้อมูลระหว่างแผนก", mean: 4.4091, sd: 0.7341, pct: 88.18, dist: [12,7,3,0,0] },
+          { id: 21, text: "เข้าใจสถาปัตยกรรมระบบไอทีและการกำหนดสิทธิผู้ใช้งาน", mean: 4.5000, sd: 0.6726, pct: 90.00, dist: [13,7,2,0,0] },
+          { id: 22, text: "สามารถนำแนวทางที่ได้มาวางแผนปรับใช้ในหน่วยงานของตนเองได้", mean: 4.5455, sd: 0.5958, pct: 90.91, dist: [13,8,1,0,0] },
+          { id: 23, text: "พร้อมร่วมวางแผนบูรณาการและเชื่อมโยงข้อมูลกับหน่วยงานอื่นในโรงพยาบาล", mean: 4.5000, sd: 0.7400, pct: 90.00, dist: [14,5,3,0,0] },
+          { id: 24, text: "สามารถถ่ายทอดความรู้ที่ได้รับให้บุคลากรในหน่วยงานได้", mean: 4.4091, sd: 0.6661, pct: 88.18, dist: [11,9,2,0,0] },
+          { id: 25, text: "เห็นแนวทางลดความคลาดเคลื่อนในการส่งต่อข้อมูล (เช่น ลายมืออ่านยาก ข้อมูลสูญหาย)", mean: 4.5455, sd: 0.6710, pct: 90.91, dist: [14,6,2,0,0] },
+          { id: 26, text: "เห็นแนวทางลดภาระงานเอกสาร เพื่อให้พยาบาลมีเวลาดูแลผู้ป่วยมากขึ้น", mean: 4.5909, sd: 0.5903, pct: 91.82, dist: [14,7,1,0,0] },
+          { id: 27, text: "มั่นใจว่าโรงพยาบาลกบินทร์บุรีสามารถนำระบบ IPD Paperless ไปใช้ได้จริง", mean: 4.5000, sd: 0.7400, pct: 90.00, dist: [13,8,0,1,0] }
+        ]
+      }
+    };
+
+    const DEMO_ROLES = [
+      { label: "พยาบาลวิชาชีพ", count: 10, pct: 43.48 },
+      { label: "ผู้บริหารโรงพยาบาล (ผอ. / รอง ผอ.)", count: 3, pct: 13.04 },
+      { label: "เจ้าหน้าที่เวชระเบียน / นักเวชสถิติ", count: 3, pct: 13.04 },
+      { label: "สหวิชาชีพอื่น (รังสี, เทคนิคฯ, QA, วิศวกร, โสตฯ)", count: 3, pct: 13.04 },
+      { label: "กลุ่มงานดิจิทัลทางการแพทย์ / IT", count: 2, pct: 8.70 },
+      { label: "แพทย์", count: 1, pct: 4.35 },
+      { label: "เภสัชกร", count: 1, pct: 4.35 }
+    ];
+
+    const DEMO_EXP = [
+      { label: "มากกว่า 20 ปี", count: 11, pct: 47.83 },
+      { label: "11–20 ปี", count: 7, pct: 30.43 },
+      { label: "5–10 ปี", count: 4, pct: 17.39 },
+      { label: "น้อยกว่า 5 ปี", count: 1, pct: 4.35 }
+    ];
+
+    let currentMode = "all23";
+    let currentTab = "overview";
+
+    function renderStaticDemographics() {
+      const roleEl = document.getElementById("role-bars");
+      roleEl.innerHTML = DEMO_ROLES.map(r => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-[var(--foreground)]">${r.label}</span>
+            <span class="font-semibold text-[var(--foreground)]">${r.count} คน (${r.pct.toFixed(2)}%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--content)] border border-[var(--border)] overflow-hidden">
+            <div class="h-full rounded-full bg-sky-500" style="width:${r.pct}%"></div>
+          </div>
+        </div>
+      `).join("");
+
+      const expEl = document.getElementById("exp-bars");
+      expEl.innerHTML = DEMO_EXP.map(e => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-[var(--foreground)]">${e.label}</span>
+            <span class="font-semibold">${e.count} (${e.pct.toFixed(1)}%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--content)] border border-[var(--border)] overflow-hidden">
+            <div class="h-full rounded-full bg-emerald-500" style="width:${e.pct}%"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderDashboard() {
+      const dsKey = currentMode === "no4_22" ? "no4_22" : "all23";
+      const ds = DATA[dsKey];
+      const banner = document.getElementById("mode-banner");
+
+      // KPI values
+      const kpiEl = document.getElementById("kpi-pct");
+      const kpiSub = document.getElementById("kpi-sub");
+      const kpiRaw = document.getElementById("kpi-score-raw");
+      const ring = document.getElementById("kpi-ring");
+      const ringLbl = document.getElementById("kpi-ring-label");
+
+      let displayPct = ds.kpi_pct;
+      let displayMean = ds.overall_mean;
+      const circumference = 201.06;
+
+      if (currentMode === "worst27") {
+        displayPct = 77.09;
+        displayMean = 2810 / (27 * 27);
+        kpiEl.textContent = "77.09%";
+        kpiSub.textContent = "กรณีเข้มงวดนับ 4 คนที่ไม่ตอบ = 0 คะแนน";
+        kpiSub.className = "text-xs text-amber-500 font-medium";
+        kpiRaw.textContent = "2,810 / 3,645 คะแนน (ฐาน 27 เต็ม)";
+        ring.className = "text-amber-500 transition-all duration-500";
+        banner.classList.remove("hidden");
+        banner.innerHTML = `<strong>โหมด Worst-case ฐาน 27 คน:</strong> นับผู้ยังไม่ส่งแบบประเมิน 4 รายเป็น 0 คะแนน (ซึ่งไม่นิยมใช้รายงานผลความพึงพอใจ) หากติดตาม 4 รายนี้ให้ตอบกลับ เพียงได้คะแนนเฉลี่ยตั้งแต่ <strong>2.67 คะแนนต่อข้อขึ้นไป</strong> คะแนนรวมทั้ง 27 คนจะยังคงผ่านเกณฑ์ 85%`;
+      } else if (currentMode === "no4_22") {
+        kpiEl.textContent = ds.kpi_pct.toFixed(2) + "%";
+        kpiSub.textContent = `สูงกว่าเกณฑ์ 85% (+${(ds.kpi_pct - 85).toFixed(2)} จุด)`;
+        kpiSub.className = "text-xs text-emerald-500 font-medium";
+        kpiRaw.textContent = `${ds.total_sum.toLocaleString()} / ${ds.max_sum.toLocaleString()} คะแนน (ตัดแถวที่ 4)`;
+        ring.className = "text-emerald-500 transition-all duration-500";
+        banner.classList.remove("hidden");
+        banner.innerHTML = `<strong>โหมด Sensitivity (ตัด Outlier แถวที่ 4, n = 22):</strong> ผู้ตอบแถวที่ 4 ให้ 1 ในข้อ 1–7 แต่ให้ 3–5 ในข้อ 8–27 เมื่อลองตัดออก ด้านเนื้อหาฯ ขยับจากอันดับ 5 (89.47%) ขึ้นเป็น <strong>อันดับ 4 (92.22%, ระดับมากที่สุด)</strong>`;
+      } else {
+        kpiEl.textContent = ds.kpi_pct.toFixed(2) + "%";
+        kpiSub.textContent = `สูงกว่าเกณฑ์ 85% (+${(ds.kpi_pct - 85).toFixed(2)} จุด)`;
+        kpiSub.className = "text-xs text-emerald-500 font-medium";
+        kpiRaw.textContent = `${ds.total_sum.toLocaleString()} / ${ds.max_sum.toLocaleString()} คะแนน (n = 23)`;
+        ring.className = "text-emerald-500 transition-all duration-500";
+        banner.classList.add("hidden");
+      }
+
+      ring.style.strokeDashoffset = (circumference * (1 - displayPct / 100)).toFixed(2);
+      ringLbl.textContent = displayMean.toFixed(2);
+
+      // Response rate & Top dim & Part2/3
+      const respPct = (ds.n / 27) * 100;
+      document.getElementById("resp-val").textContent = currentMode === "worst27" ? "85.19%" : respPct.toFixed(2) + "%";
+      document.getElementById("resp-bar").style.width = respPct.toFixed(2) + "%";
+      const top = ds.dims[0];
+      document.getElementById("top-dim-name").textContent = top.name;
+      document.getElementById("top-dim-mean").textContent = top.mean.toFixed(2);
+      document.getElementById("top-dim-pct").textContent = `(${top.pct.toFixed(2)}%)`;
+      document.getElementById("top-dim-sd").textContent = `S.D. ${top.sd.toFixed(2)}`;
+
+      document.getElementById("ge85-badge").textContent = `รายบุคคล ≥85%: ${ds.ge85}/${ds.n}`;
+      document.getElementById("p2-val").textContent = ds.part2_pct.toFixed(2) + "%";
+      document.getElementById("p2-mean").textContent = `x̄ = ${ds.part2_mean.toFixed(2)}`;
+      document.getElementById("p3-val").textContent = ds.part3_pct.toFixed(2) + "%";
+      document.getElementById("p3-mean").textContent = `x̄ = ${ds.part3_mean.toFixed(2)}`;
+
+      // Render 7 dimension bars with 85% threshold line
+      const dimBars = document.getElementById("dim-bars");
+      dimBars.innerHTML = ds.dims.map((d, idx) => {
+        const isBest = d.mean >= 4.51;
+        const barColor = isBest ? "bg-emerald-500" : "bg-sky-500";
+        const badgeColor = isBest ? "bg-emerald-500/15 text-emerald-500" : "bg-sky-500/15 text-sky-500";
+        const levelText = isBest ? "มากที่สุด" : "มาก";
+        return `
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-[var(--content)] border border-[var(--border)]">${idx + 1}</span>
+                <span class="font-semibold text-[var(--foreground)]">${d.name}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${d.qrange}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs px-2 py-0.5 rounded-md font-medium ${badgeColor}">${levelText}</span>
+                <span class="font-bold text-[var(--foreground)]">${d.mean.toFixed(2)}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">(${d.pct.toFixed(2)}% · S.D. ${d.sd.toFixed(2)})</span>
+              </div>
+            </div>
+            <div class="relative w-full h-3 rounded-full bg-[var(--content)] border border-[var(--border)] overflow-hidden">
+              <div class="h-full rounded-full ${barColor} transition-all duration-500" style="width:${d.pct}%"></div>
+              <div title="เกณฑ์เป้าหมาย 85%" class="absolute top-0 bottom-0 w-0.5 bg-amber-400" style="left:85%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Top 3 & Bottom 3 items
+      const sorted = [...ds.items].sort((a, b) => b.mean - a.mean || a.sd - b.sd);
+      document.getElementById("top-items-list").innerHTML = sorted.slice(0, 3).map(it => `
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-start justify-between gap-3">
+          <div class="text-xs text-[var(--foreground)] leading-snug"><span class="font-bold text-emerald-500">ข้อ ${it.id}:</span> ${it.text}</div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-bold text-emerald-500">${it.mean.toFixed(2)}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${it.pct.toFixed(1)}%</div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("bottom-items-list").innerHTML = sorted.slice(-3).reverse().map(it => `
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-start justify-between gap-3">
+          <div class="text-xs text-[var(--foreground)] leading-snug"><span class="font-bold text-amber-500">ข้อ ${it.id}:</span> ${it.text}</div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-bold text-amber-500">${it.mean.toFixed(2)}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${it.pct.toFixed(1)}%</div>
+          </div>
+        </div>
+      `).join("");
+
+      renderItemsTable();
+    }
+
+    function renderItemsTable() {
+      const dsKey = currentMode === "no4_22" ? "no4_22" : "all23";
+      const ds = DATA[dsKey];
+      const filter = document.getElementById("item-filter").value;
+      const query = document.getElementById("item-search").value.trim().toLowerCase();
+
+      const filtered = ds.items.filter(it => {
+        if (filter === "part2" && it.id > 18) return false;
+        if (filter === "part3" && it.id <= 18) return false;
+        if (filter === "low" && it.mean >= 4.50) return false;
+        if (query && !it.text.toLowerCase().includes(query) && !String(it.id).includes(query)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("items-tbody");
+      tbody.innerHTML = filtered.map(it => {
+        const total = it.dist.reduce((a, b) => a + b, 0);
+        const colors = ["bg-emerald-500", "bg-sky-500", "bg-amber-400", "bg-orange-500", "bg-rose-500"];
+        const segments = it.dist.map((cnt, idx) => {
+          const w = (cnt / total) * 100;
+          return w > 0 ? `<div class="h-full ${colors[idx]}" style="width:${w}%" title="ระดับ ${5-idx}: ${cnt} คน"></div>` : "";
+        }).join("");
+        const scoreColor = it.mean >= 4.51 ? "text-emerald-500" : "text-sky-500";
+        return `
+          <tr class="hover:bg-[var(--content)]/60">
+            <td class="py-2.5 px-2 text-center font-bold text-xs">${it.id}</td>
+            <td class="py-2.5 px-2 text-xs text-[var(--foreground)]">${it.text}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-xs ${scoreColor}">${it.mean.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-center text-xs text-[var(--muted-foreground)]">${it.sd.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-center text-xs font-medium">${it.pct.toFixed(2)}%</td>
+            <td class="py-2.5 px-2">
+              <div class="w-full h-2.5 rounded-full bg-[var(--content)] border border-[var(--border)] overflow-hidden flex">${segments}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5 text-center">${it.dist.join(" / ")}</div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Event wiring
+    function updateButtons() {
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        const active = btn.dataset.mode === currentMode;
+        btn.className = active
+          ? "mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
+          : "mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === currentTab;
+        btn.className = active
+          ? "tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
+          : "tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("hidden", panel.id !== `tab-${currentTab}`);
+      });
+    }
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentMode = btn.dataset.mode;
+        updateButtons();
+        renderDashboard();
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentTab = btn.dataset.tab;
+        updateButtons();
+      });
+    });
+
+    document.getElementById("item-filter").addEventListener("change", renderItemsTable);
+    document.getElementById("item-search").addEventListener("input", renderItemsTable);
+
+    // Init
+    renderStaticDemographics();
+    updateButtons();
+    renderDashboard();
+  </script>
+</body>
+</html>
